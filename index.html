@@ -29,13 +29,13 @@
           <button class="nav-item" data-view="requests"><span class="nav-icon">▤</span>My requests <em>3</em></button>
           <button class="nav-item" data-view="policies"><span class="nav-icon">◈</span>Policy library</button>
           <button class="nav-item" data-view="calculators"><span class="nav-icon">⌁</span>Calculators</button>
-          <p class="nav-label second">Management</p>
-          <button class="nav-item" data-view="approvals"><span class="nav-icon">✓</span>Approvals <em class="amber">2</em></button>
+          <p class="nav-label second management-only" id="managementNavLabel">Management</p>
+          <button class="nav-item management-only" data-view="approvals"><span class="nav-icon">✓</span>Approvals <em class="amber">2</em></button>
           <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
         </nav>
         <div class="sidebar-bottom">
           <div class="help-card"><div class="help-icon">?</div><div><strong>Need help?</strong><span>Talk to HR support</span></div><span class="arrow">↗</span></div>
-          <div class="user-profile"><div class="avatar">AM</div><div><strong>Ahmed Al M...</strong><span>Employee</span></div><button class="logout-btn" id="logoutBtn" type="button">Log out</button></div>
+          <div class="user-profile"><div class="avatar" id="userAvatar">PF</div><div><strong id="userName">PeopleFlow User</strong><span id="userRole">Not signed in</span></div><button class="logout-btn" id="logoutBtn" type="button">Log out</button></div>
         </div>
       </aside>
 
@@ -43,7 +43,7 @@
         <header class="topbar">
           <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
           <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="pageName">Overview</strong></div>
-          <div class="top-actions"><button class="icon-button" aria-label="Search">⌕</button><button class="icon-button notification" aria-label="Notifications">♢<i></i></button><div class="top-avatar">AM</div></div>
+          <div class="top-actions"><button class="icon-button" aria-label="Search">⌕</button><button class="icon-button notification" aria-label="Notifications">♢<i></i></button><div class="top-avatar" id="topAvatar">PF</div></div>
         </header>
 
         <section class="view active-view" id="overviewView">
@@ -62,7 +62,7 @@
 
         <section class="view" id="approvalsView"><div class="page-heading"><div><div class="eyebrow">MANAGEMENT WORKSPACE</div><h1>Approvals</h1><p>Review requests that need authorized management action.</p></div><div class="approval-count"><strong>02</strong><span>awaiting review</span></div></div><section class="panel approval-list"><div class="approval-row"><div class="approval-icon purple-bg">▤</div><div class="approval-info"><strong>Salary certificate request</strong><span>Ahmed Al Mansoori · submitted 18 Nov 2026</span></div><span class="status-pill pending">Pending review</span><button class="outline-button small">Review</button></div><div class="approval-row"><div class="approval-icon orange-bg">⌁</div><div class="approval-info"><strong>Overtime approval · November</strong><span>Fatma Al Harthy · submitted 19 Nov 2026</span></div><span class="status-pill pending">Pending review</span><button class="outline-button small">Review</button></div></section><div class="info-banner"><span>i</span><p>Only authorized managers can approve leave requests, overtime, or salary changes. The Agent never marks a request approved without a recorded approval.</p></div></section>
 
-        <section class="view" id="settingsView"><div class="page-heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Manage your PeopleFlow workspace preferences.</p></div></div><section class="panel settings-panel"><div class="setting-row"><div><strong>Policy update notifications</strong><span>Get notified when an approved policy changes.</span></div><label class="toggle"><input type="checkbox" checked /><i></i></label></div><div class="setting-row"><div><strong>Monthly payslip reminder</strong><span>Receive a reminder before payday.</span></div><label class="toggle"><input type="checkbox" checked /><i></i></label></div><div class="setting-row"><div><strong>Language</strong><span>English</span></div><button class="outline-button small">English⌄</button></div></section></section>
+<section class="view" id="settingsView"><div class="page-heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Manage your PeopleFlow workspace preferences.</p></div></div><section class="panel settings-panel"><div class="setting-row"><div><strong>Policy update notifications</strong><span>Get notified when an approved policy changes.</span></div><label class="toggle"><input type="checkbox" checked /><i></i></label></div><div class="setting-row"><div><strong>Monthly payslip reminder</strong><span>Receive a reminder before payday.</span></div><label class="toggle"><input type="checkbox" checked /><i></i></label></div><div class="setting-row"><div><strong>Language</strong><span id="languageDescription">English</span></div><select class="language-select" id="languageSelect" aria-label="Language"><option value="en">English</option><option value="ar">العربية</option></select></div></section></section>
       </main>
     </div>
 

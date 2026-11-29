@@ -1,6 +1,7 @@
 process.env.PEOPLEFLOW_EMPLOYEE_PASSWORD='test-only-employee-password';
 process.env.PEOPLEFLOW_HR_PASSWORD='test-only-hr-password';
 process.env.PEOPLEFLOW_ADMIN_PASSWORD='test-only-admin-password';
+process.env.PEOPLEFLOW_DB_FILE=':memory:';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createApp, db } = require('../server');
@@ -76,4 +77,29 @@ test('only HR and Admin can create policies and upload approved document types',
   assert.equal(file.status,201);
   const bad=await api(`/api/policies/${policy}/files`,{method:'POST',token:tokens.hr,body:{filename:'secret.exe',mimeType:'application/octet-stream',contentBase64:Buffer.from('x').toString('base64')}});
   assert.equal(bad.status,400);
+});
+
+test('policy content is protected and HR receives the latest visible version', async()=>{
+  const anonymous=await api('/api/policies');
+  assert.equal(anonymous.status,401);
+  const result=await api('/api/policies',{token:tokens.hr});
+  assert.equal(result.status,200);
+  const salary=result.body.policies.find(policy=>policy.title==='Salary & Benefits Policy');
+  assert.ok(salary);
+  assert.ok(salary.content.length>0);
+});
+
+test('upload validation rejects mismatched types and unknown policies', async()=>{
+  const policy=db.prepare('SELECT id FROM policies LIMIT 1').get().id;
+  const mismatch=await api(`/api/policies/${policy}/files`,{method:'POST',token:tokens.hr,body:{filename:'policy.pdf',mimeType:'application/msword',contentBase64:Buffer.from('%PDF-1.4 test').toString('base64')}});
+  assert.equal(mismatch.status,400);
+  const missing=await api('/api/policies/999999/files',{method:'POST',token:tokens.hr,body:{filename:'policy.pdf',mimeType:'application/pdf',contentBase64:Buffer.from('%PDF-1.4 test').toString('base64')}});
+  assert.equal(missing.status,404);
+});
+
+test('attendance rejects negative or excessive breaks', async()=>{
+  const negative=await api('/api/calculations/attendance',{method:'POST',token:tokens.employee,body:{clockIn:'08:00',clockOut:'17:00',breakMinutes:-1,scheduledStart:'08:00'}});
+  assert.equal(negative.status,400);
+  const excessive=await api('/api/calculations/attendance',{method:'POST',token:tokens.employee,body:{clockIn:'08:00',clockOut:'09:00',breakMinutes:61,scheduledStart:'08:00'}});
+  assert.equal(excessive.status,400);
 });
