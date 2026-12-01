@@ -5,9 +5,10 @@
   "description": "Policy-led HR Agent with SQLite persistence",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/security.test.js"
+    "test": "node --test tests/security.test.js",
+    "reset-password": "node scripts/reset-password.js"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   }
 }

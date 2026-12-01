@@ -1,9 +1,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { db } = require('../server');
 
-const source = process.argv[2] || 'C:\\Users\\xif66\\Downloads\\Telegram Desktop\\Omani-Labor-Law-update (2).pdf';
+const source = process.argv[2];
+if (!source) {
+  console.error('Usage: node scripts/import-omani-law.js "<path-to-labour-law.pdf>"');
+  process.exit(1);
+}
 if (!fs.existsSync(source)) throw new Error(`Source PDF not found: ${source}`);
+const { db } = require('../server');
 
 const admin = db.prepare("SELECT id FROM users WHERE role='admin' LIMIT 1").get();
 if (!admin) throw new Error('Admin seed account is missing');
@@ -23,7 +27,7 @@ if (!policy) {
   db.prepare('INSERT INTO policy_versions(policy_id,version,content_json,status,effective_date,created_by) VALUES (?,?,?,?,?,?)').run(policy.id,'1.0',JSON.stringify(content),'draft',null,admin.id);
 }
 
-const uploadDir = path.join(__dirname, '..', 'data', 'uploads');
+const uploadDir = process.env.PEOPLEFLOW_UPLOAD_DIR || path.join(__dirname, '..', 'data', 'uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 const storedName = `omani-labor-law-update-${policy.id}.pdf`;
 const destination = path.join(uploadDir, storedName);

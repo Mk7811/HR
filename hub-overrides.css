@@ -1,0 +1,64 @@
+.knowledge-hub{margin-top:0}
+.law-section{display:flex;flex-direction:column}
+.law-items{flex:1}
+.law-item-box p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.more-policy-button{align-self:flex-start;margin-top:12px;border:1px solid #d9d1ff;background:#fff;color:#6d5cf6;border-radius:8px;padding:8px 16px;font-weight:700;font-size:12px;cursor:pointer}
+.more-policy-button:hover{background:#f1eeff}
+.request-wizard{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.request-wizard h2{margin:4px 0 6px}
+.request-wizard p{color:var(--muted);margin:0 0 16px}
+.guided-request-form label{display:block;margin:12px 0;color:var(--ink);font-weight:600;font-size:12px}
+.guided-request-form input,.guided-request-form select,.guided-request-form textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-weight:400;background:#fff}
+.request-wizard-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.request-form-error{display:block;color:#c24747;margin-top:10px}
+.approval-details-modal{max-width:560px}
+.approval-detail-list{margin-top:18px;border-top:1px solid var(--line)}
+.approval-detail-row{display:flex;justify-content:space-between;gap:18px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.approval-detail-row strong{color:var(--ink)}
+.approval-detail-row span{text-align:right;color:var(--muted);white-space:pre-wrap}
+.rejected{color:#bf5e4e;background:#fdeeeb}
+.empty-state{color:var(--muted);font-size:12px;padding:18px 20px;margin:0}
+.chat-message.agent{white-space:pre-line}
+.stat-grid.three-cols{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.stat-grid.three-cols{grid-template-columns:repeat(2,1fr)}}
+.stat-link{cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+.stat-link:hover,.stat-link:focus-visible{border-color:#d9d1ff;box-shadow:var(--shadow);outline:0}
+.stat-card.needs-review{background:#fff7ed;border-color:#f5e1ca}
+.stat-card.needs-review strong{color:var(--orange)}
+.knowledge-hub [hidden]{display:none!important}
+.law-item-box.search-hit{border-color:#d9d1ff;background:#faf9ff}
+.law-item-box.search-hit p{-webkit-line-clamp:unset;display:block}
+.hub-search-empty{padding:18px 0}
+.top-actions{position:relative}
+.notification-panel{display:none;position:absolute;top:calc(100% + 10px);right:0;width:340px;max-width:calc(100vw - 32px);max-height:420px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 18px 45px rgba(32,45,68,.14);z-index:30}
+[dir="rtl"] .notification-panel{right:auto;left:0}
+.notification-panel.open{display:block}
+.notification-header{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border-bottom:1px solid var(--line)}
+.notification-header strong{font-size:13px;color:var(--ink)}
+.notification-header small{font-size:10px;color:var(--muted)}
+.notification-item{display:flex;flex-direction:column;gap:3px;width:100%;text-align:start;font:inherit;background:#fff;border:0;border-bottom:1px solid #f0f2f4;padding:12px 16px 12px 19px;cursor:pointer;position:relative}
+.notification-item:hover{background:#f8fafb}
+.notification-item strong{font-size:12px;color:var(--ink)}
+.notification-item span{font-size:11px;color:#5d6773;line-height:1.45}
+.notification-item small{font-size:10px;color:var(--muted)}
+.notification-item.unread::before{content:'';position:absolute;inset-inline-start:7px;top:17px;width:6px;height:6px;border-radius:50%;background:var(--purple)}
+.notification-item.approved strong{color:var(--green)}
+.notification-item.rejected strong{color:#bf5e4e}
+.notification-item.pending strong,.notification-item.payday strong{color:var(--orange)}
+.help-card{cursor:pointer}
+.help-card:hover,.help-card:focus-visible{outline:0;box-shadow:var(--shadow)}
+.leave-admin{margin-top:18px}
+.leave-admin-row{display:flex;align-items:flex-end;gap:12px;padding:14px 22px;border-top:1px solid #f0f2f4}
+.leave-admin-who{flex:1;display:flex;flex-direction:column;gap:3px;min-width:160px}
+.leave-admin-who strong{font-size:13px;color:var(--ink)}
+.leave-admin-who span{font-size:11px;color:var(--muted)}
+.leave-admin-row label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:700;color:#68727f}
+.leave-admin-row input{width:84px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:12px}
+@media(max-width:680px){.leave-admin-row{flex-wrap:wrap;padding:14px 16px}.leave-admin-who{flex-basis:100%}}
+.delete-button{color:#bf5e4e;border-color:#f0cfc9}
+.delete-button:hover{background:#fff8f6}
+.approval-history{margin-top:18px}
+.approval-history-heading{padding:18px 22px 6px}
+.approval-history-heading h2{margin:0 0 4px;font-size:15px}
+.approval-history-heading p{margin:0;color:var(--muted);font-size:12px}
+.approval-history-list .approval-row:last-child{border-bottom:0}

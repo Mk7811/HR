@@ -1,0 +1,51 @@
+DALEEL EMPLOYEE KNOWLEDGE HUB - IMPLEMENTED UPDATES
+====================================================
+
+Company name and agent
+----------------------
+- Company branding updated to Daleel.
+- HR assistant label updated to Daleel HR Agent.
+- Company policy tab is titled Daleel Employee Policy Handbook.
+- Full text from Employee Policy Handbook.pdf is now displayed in the Daleel Company Policies tab.
+
+Policy Library structure
+------------------------
+- Daleel Company Policies: HR and employee-facing company rules.
+- Oman Labour Law: employee legal-reference information.
+- Oman Labour Law is displayed as separate expandable-style cards/boxes by topic.
+- Each topic card contains its individual guidelines and legal reference where applicable.
+
+Oman Labour Law cards
+---------------------
+1. Leave & Holidays
+   Annual Leave; Public Holidays; Sick Leave; Maternity Leave; Paternity Leave;
+   Marriage Leave; Bereavement Leave; Hajj Leave; Exam Leave; Unpaid Leave.
+
+2. Working Hours & Overtime
+   Standard Working Hours; Ramadan Hours; Weekly Rest; Overtime.
+
+3. Salary & Financial Benefits
+   Salary Payment; Basic and Gross Salary; Salary Deductions; Salary Certificate.
+
+4. Employment & Contracts
+   Employment Contract; Probation Period; Contract Renewal; Resignation and Termination.
+
+5. Employee Rights & Responsibilities
+   Employee Rights; Employee Responsibilities; Information and Privacy.
+
+6. Workplace Safety & Conduct
+   Workplace Safety; Professional Behaviour; Reporting Workplace Concerns.
+
+Source and legal notice
+-----------------------
+- Legal summaries are based on the content supplied for the Oman Labour Law section.
+- Article references are shown on the relevant cards.
+- The content is informational and should be confirmed with HR or Legal for exceptional cases.
+
+Files changed
+-------------
+- index.html: Daleel branding and the new law-content script.
+- app.js: Knowledge Hub rendering and Daleel agent labels.
+- daleel-law.js: Full Oman Labour Law card content.
+- daleel-handbook.js: Full extracted Employee Policy Handbook content.
+- styles.css: Card layout for each law guideline.
