@@ -95,6 +95,15 @@ function initDb() {
       payslip_reminder INTEGER NOT NULL DEFAULT 1, notifications_seen_at TEXT,
       FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
     );
+    CREATE TABLE IF NOT EXISTS request_replies (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, request_id INTEGER NOT NULL, author_id INTEGER NOT NULL, message TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY(request_id) REFERENCES requests(id) ON DELETE CASCADE, FOREIGN KEY(author_id) REFERENCES users(id)
+    );
+    CREATE TABLE IF NOT EXISTS certificates (
+      request_id INTEGER PRIMARY KEY, employee_name TEXT NOT NULL, salary_omr REAL NOT NULL, approved_by TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(request_id) REFERENCES requests(id) ON DELETE CASCADE
+    );
     CREATE TABLE IF NOT EXISTS audit_logs (
       id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id INTEGER, action TEXT NOT NULL,
       entity TEXT NOT NULL, entity_id INTEGER, details_json TEXT NOT NULL DEFAULT '{}',
@@ -155,7 +164,22 @@ function ensurePolicySeed() {
     version.run(result.lastInsertRowid, '1.0', JSON.stringify(items), 'approved', '2026-01-01', user.id);
   }
 }
-initDb(); ensurePolicySeed();
+// Fictional sample employees (names and salaries are invented for the demo).
+const DEMO_EMPLOYEES = [
+  ['salim@example.com', 'Salim Al Harthy', 820], ['maryam@example.com', 'Maryam Al Balushi', 950],
+  ['khalid@example.com', 'Khalid Al Rawahi', 600], ['aisha@example.com', 'Aisha Al Siyabi', 1200],
+  ['yousuf@example.com', 'Yousuf Al Hinai', 540]
+];
+function ensureDemoEmployees() {
+  const find = db.prepare('SELECT id FROM users WHERE email=?');
+  const add = db.prepare("INSERT INTO users(email,name,role,salary_omr,password_hash) VALUES (?,?,'employee',?,?)");
+  for (const [email, name, salary] of DEMO_EMPLOYEES) {
+    if (find.get(email)) continue;
+    // Same password as the sample employee when configured; otherwise unusable until reset with scripts/reset-password.js.
+    add.run(email, name, salary, hashPassword(process.env.PEOPLEFLOW_EMPLOYEE_PASSWORD || crypto.randomBytes(18).toString('base64url')));
+  }
+}
+initDb(); ensurePolicySeed(); ensureDemoEmployees();
 
 function transaction(fn) {
   db.exec('BEGIN');
@@ -311,6 +335,10 @@ function buildNotifications(user) {
     JOIN requests r ON r.id=a.request_id JOIN users u ON u.id=a.approver_id
     WHERE r.requester_id=? AND a.created_at>=${NOTIFICATION_WINDOW} ORDER BY a.id DESC LIMIT 10`).all(user.id);
   for (const row of decisions) items.push({ id: `decision-${row.id}`, kind: row.decision, title: row.decision === 'approved' ? 'Request approved' : 'Request rejected', message: `${row.type} (request #${row.request_id}) was ${row.decision} by ${row.approver}.`, createdAt: row.created_at, view: 'requests' });
+  const replies = db.prepare(`SELECT p.id,p.created_at,p.message,r.id request_id,u.name author FROM request_replies p
+    JOIN requests r ON r.id=p.request_id JOIN users u ON u.id=p.author_id
+    WHERE p.author_id<>? AND (r.requester_id=? OR ?=1) AND p.created_at>=${NOTIFICATION_WINDOW} ORDER BY p.id DESC LIMIT 10`).all(user.id, user.id, requireRole(user, ['hr', 'admin']) ? 1 : 0);
+  for (const row of replies) items.push({ id: `reply-${row.id}`, kind: 'reply', title: 'New reply', message: `#${row.request_id} · ${row.author}: ${row.message.slice(0, 120)}`, createdAt: row.created_at, view: requireRole(user, ['hr', 'admin']) ? 'approvals' : 'requests' });
   if (requireRole(user, ['hr', 'admin'])) {
     const pending = db.prepare("SELECT COUNT(*) AS count, MAX(created_at) AS latest FROM requests WHERE status='pending' AND requester_id<>?").get(user.id);
     if (pending.count) items.push({ id: 'pending', kind: 'pending', title: 'Requests awaiting review', message: `${pending.count} ${pending.count === 1 ? 'request is' : 'requests are'} waiting for your decision.`, createdAt: pending.latest, view: 'approvals' });
@@ -329,11 +357,11 @@ function buildNotifications(user) {
 
 // Only these files are served to the browser. Everything else (data/, scripts, source, .venv) is never exposed.
 const PUBLIC_FILES = {
-  '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js',
+  '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/i18n.js': 'i18n.js', '/daleel-ar.js': 'daleel-ar.js', '/extras.js': 'extras.js', '/theme.css': 'theme.css', '/logo-mark.png': 'logo-mark.png', '/logo-full.png': 'logo-full.png',
   '/daleel-law.js': 'daleel-law.js', '/daleel-handbook.js': 'daleel-handbook.js',
   '/styles.css': 'styles.css', '/admin.css': 'admin.css', '/hub-overrides.css': 'hub-overrides.css'
 };
-const CONTENT_TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const CONTENT_TYPES = { '.png': 'image/png', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 function serveStatic(req, res, pathname) {
   const file = PUBLIC_FILES[pathname];
   if (!file || !['GET', 'HEAD'].includes(req.method)) return json(res, 404, { error: 'Not found' });
@@ -467,7 +495,13 @@ async function handle(req, res) {
       const rows = requireRole(user, ['hr', 'admin'])
         ? db.prepare(`SELECT r.*,u.name requester_name,${decision} FROM requests r JOIN users u ON u.id=r.requester_id ORDER BY r.id DESC`).all()
         : db.prepare(`SELECT r.*,${decision} FROM requests r WHERE r.requester_id=? ORDER BY r.id DESC`).all(user.id);
-      const requests = rows.map(row => { let payload = {}; try { payload = JSON.parse(row.payload_json || '{}'); } catch {} return { ...row, payload }; });
+      const replies = db.prepare('SELECT p.message,p.created_at,u.name author FROM request_replies p JOIN users u ON u.id=p.author_id WHERE p.request_id=? ORDER BY p.id');
+      const certificate = db.prepare('SELECT * FROM certificates WHERE request_id=?');
+      const requests = rows.map(row => {
+        let payload = {}; try { payload = JSON.parse(row.payload_json || '{}'); } catch {}
+        const cert = certificate.get(row.id);
+        return { ...row, payload, replies: replies.all(row.id), certificate: cert ? { reference: `SC-${String(row.id).padStart(4, '0')}`, name: cert.employee_name, salary: cert.salary_omr, approvedBy: cert.approved_by, issuedOn: cert.created_at.slice(0, 10) } : null };
+      });
       return json(res, 200, { requests });
     }
 
@@ -492,9 +526,29 @@ async function handle(req, res) {
           const current = leaveBalanceFor(request.requester_id) || { opening: 0, accrued: 0, taken: 0 };
           upsertLeaveBalance(request.requester_id, { opening: current.opening, accrued: current.accrued, taken: current.taken + leaveDays });
         }
+        // An approved salary certificate is issued immediately from the recorded salary.
+        if (decision === 'approved' && /salary certificate/i.test(request.type)) {
+          const employee = db.prepare('SELECT name,salary_omr FROM users WHERE id=?').get(request.requester_id);
+          if (!(employee.salary_omr > 0)) throw httpError(409, 'No salary is recorded for this employee');
+          db.prepare('INSERT INTO certificates(request_id,employee_name,salary_omr,approved_by) VALUES (?,?,?,?)').run(id, employee.name, employee.salary_omr, user.name);
+        }
         audit(user, 'request_decision', 'request', id, { decision, ...(leaveDays ? { leaveDaysDeducted: leaveDays } : {}) });
       });
       return json(res, 200, { request: { id, status: decision } });
+    }
+
+    const replyMatch = pathname.match(/^\/api\/requests\/(\d+)\/replies$/);
+    if (replyMatch && method === 'POST') {
+      if (!user) return json(res, 401, { error: 'Authentication required' });
+      const id = Number(replyMatch[1]);
+      const body = await parseBody(req);
+      const request = db.prepare('SELECT requester_id FROM requests WHERE id=?').get(id);
+      if (!request || (request.requester_id !== user.id && !requireRole(user, ['hr', 'admin']))) return json(res, 404, { error: 'Request not found' });
+      const message = typeof body.message === 'string' ? body.message.trim() : '';
+      if (!message || message.length > 2000) return json(res, 400, { error: 'Message must be between 1 and 2000 characters' });
+      const result = db.prepare('INSERT INTO request_replies(request_id,author_id,message) VALUES (?,?,?)').run(id, user.id, message);
+      audit(user, 'request_reply', 'request', id);
+      return json(res, 201, { reply: { author: user.name, message, created_at: db.prepare('SELECT created_at FROM request_replies WHERE id=?').get(result.lastInsertRowid).created_at } });
     }
 
     const requestMatch = pathname.match(/^\/api\/requests\/(\d+)$/);
@@ -505,6 +559,8 @@ async function handle(req, res) {
       if (!request) return json(res, 404, { error: 'Request not found' });
       transaction(() => {
         db.prepare('DELETE FROM approvals WHERE request_id=?').run(id);
+        db.prepare('DELETE FROM request_replies WHERE request_id=?').run(id);
+        db.prepare('DELETE FROM certificates WHERE request_id=?').run(id);
         db.prepare('DELETE FROM requests WHERE id=?').run(id);
         // The audit log keeps a permanent record of what was deleted and by whom.
         audit(user, 'request_deleted', 'request', id, { type: request.type, status: request.status, requesterId: request.requester_id });
@@ -549,9 +605,9 @@ async function handle(req, res) {
     if (pathname === '/api/leave-balances' && method === 'GET') {
       if (!user) return json(res, 401, { error: 'Authentication required' });
       const people = requireRole(user, ['hr', 'admin'])
-        ? db.prepare('SELECT id,name,role FROM users ORDER BY name').all()
-        : db.prepare('SELECT id,name,role FROM users WHERE id=?').all(user.id);
-      return json(res, 200, { balances: people.map(person => ({ employeeId: person.id, name: person.name, role: person.role, balance: leaveBalanceFor(person.id) })) });
+        ? db.prepare('SELECT id,name,role,salary_omr FROM users ORDER BY name').all()
+        : db.prepare('SELECT id,name,role,salary_omr FROM users WHERE id=?').all(user.id);
+      return json(res, 200, { balances: people.map(person => ({ employeeId: person.id, name: person.name, role: person.role, salary: person.salary_omr, balance: leaveBalanceFor(person.id) })) });
     }
 
     const leaveMatch = pathname.match(/^\/api\/leave-balances\/(\d+)$/);
