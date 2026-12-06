@@ -1,0 +1,40 @@
+:root{--ink:#172a52;--muted:#6c7189;--line:#e8e5ef;--purple:#6b5fae;--purple-light:#eeebf8;--sidebar:#fff;--shadow:0 10px 30px rgba(23,42,82,.08)}
+body{background:linear-gradient(180deg,#f3f1f9,#f8f5f1 420px) fixed}
+.brand-logo{width:40px;height:40px;object-fit:contain}
+.primary-button{background:linear-gradient(135deg,#6b5fae,#1b2a55);box-shadow:0 6px 16px #6b5fae33}
+.primary-button:hover{background:#14213f}
+.primary-button.green-button{background:#23805f}
+.stat-card,.panel,.calc-card{border-radius:18px}
+.stat-card{border-top:3px solid #6b5fae;transition:transform .15s}
+.stat-card:hover{transform:translateY(-2px)}
+.nav-item:hover{background:#f3f1f9}
+.nav-item.active{background:linear-gradient(135deg,#6b5fae,#1b2a55);color:#fff}
+.nav-item em,.help-card,.help-icon,.notice-symbol{background:#eeebf8;color:#6b5fae}
+.help-card,.notice{border-color:#d9d3ee}
+.notice{background:linear-gradient(90deg,#eeebf8,#f8f5f1);border-radius:18px}
+.agent-panel{background:linear-gradient(120deg,#172a52,#6b5fae);border-radius:18px}
+.agent-orb{background:#a290d0;color:#172a52}
+#authOverlay{background:linear-gradient(135deg,#172a52,#6b5fae)}
+.auth-modal{border-radius:22px}
+.lang-switch{border:1px solid #d9d3ee;background:#fff;color:#6b5fae;border-radius:20px;padding:7px 14px;font-weight:700;font-size:12px}
+html[dir=rtl] .sidebar{border-right:0;border-left:1px solid var(--line)}
+html[dir=rtl] .nav-item{text-align:right}
+html[dir=rtl] .nav-item em,html[dir=rtl] .notice-action,html[dir=rtl] .help-card .arrow,html[dir=rtl] .logout-btn{margin-left:0;margin-right:auto}
+html[dir=rtl] .notice-symbol{margin-right:0;margin-left:12px}
+html[dir=rtl] body{letter-spacing:0}
+html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] .eyebrow{letter-spacing:0}
+html[dir=rtl] .notice-action span,html[dir=rtl] .text-button span,html[dir=rtl] .secondary-button span{display:inline-block;transform:scaleX(-1)}
+.login-logo{display:block;width:260px;max-width:100%;margin:10px auto 18px}
+.brand-logo{width:48px;height:48px}
+.approval-item{border-bottom:1px solid var(--line);padding-bottom:12px}
+.approval-item .approval-row{border-bottom:0}
+.hr-box{display:block;margin:8px 18px;font-weight:700;font-size:12px}
+.hr-box textarea{display:block;width:100%;margin-top:6px;padding:10px;font:inherit;font-weight:400;border:1px solid var(--line);border-radius:10px;resize:vertical}
+.approval-item>.primary-button{margin:0 18px 6px}
+.hr-note{margin:8px 18px;padding:9px 12px;background:var(--purple-light);border-radius:10px}
+.hr-note p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.request-table .table-row{height:auto;flex-wrap:wrap}
+.request-table .table-row>.hr-note{grid-column:1/-1;margin:6px 0;width:100%}
+.visually-hidden{position:absolute;width:1px!important;height:1px;opacity:0;overflow:hidden}
+.upload-area .file-choose{display:inline-block;margin:6px 0 0}
+.file-name{margin:0 8px;font-weight:400}
