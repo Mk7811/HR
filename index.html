@@ -11,12 +11,14 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="admin.css" />
     <link rel="stylesheet" href="hub-overrides.css" />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="icon" href="logo-mark.png" />
   </head>
   <body>
     <div class="app-shell">
       <aside class="sidebar" id="sidebar">
         <div class="brand">
-          <div class="brand-mark">D</div>
+          <img class="brand-logo" src="logo-mark.png" alt="" />
           <div><strong>Daleel</strong><span>HR Agent</span></div>
         </div>
         <div class="workspace-switcher">
@@ -68,12 +70,15 @@
 
     <div class="modal-overlay" id="requestModal"><div class="modal"><button class="modal-close">×</button><div class="agent-orb small-orb">✦</div><div class="eyebrow">NEW HR REQUEST</div><h2>How can I help today?</h2><p>Choose a service to start a guided request with the HR Agent.</p><div class="request-options"><button data-request="Overtime calculation"><span class="option-icon orange-bg">⌁</span><span><strong>Overtime calculation</strong><small>Calculate your overtime pay</small></span><b>›</b></button><button data-request="Leave balance"><span class="option-icon green-bg">◷</span><span><strong>Leave balance</strong><small>Check your remaining leave</small></span><b>›</b></button><button data-request="Salary certificate"><span class="option-icon purple-bg">▤</span><span><strong>Salary certificate</strong><small>Request a certificate from HR</small></span><b>›</b></button><button data-request="Policy question"><span class="option-icon blue-bg">?</span><span><strong>Policy question</strong><small>Find an answer in the policy library</small></span><b>›</b></button></div></div></div>
     <div class="modal-overlay" id="policyModal"><div class="modal policy-modal"><button class="modal-close policy-modal-close">×</button><div class="policy-modal-heading"><div class="policy-badge agent-badge" id="policyModalIcon">✦</div><div><div class="eyebrow" id="policyModalSection">APPROVED POLICY</div><h2 id="policyModalTitle">Policy</h2></div></div><p id="policyModalIntro"></p><div class="policy-detail-list" id="policyModalBody"></div><div class="policy-note"><span>i</span><p>These are internal sample policy rules. Exceptional or unclear cases should be referred to HR.</p><button class="outline-button admin-only" id="editPolicyBtn">✎ Edit</button></div></div></div>
-    <div class="modal-overlay" id="authOverlay"><form class="modal auth-modal" id="loginForm"><div class="brand login-brand"><div class="brand-mark">D</div><div><strong>Daleel</strong><span>HR Agent</span></div></div><div class="eyebrow">SECURE WORKSPACE</div><h2>Sign in to Daleel</h2><p>Use your approved account to access HR services and policy records.</p><label>Email<input id="loginEmail" type="email" required /></label><label>Password<input id="loginPassword" type="password" required /></label><button class="primary-button full" type="submit">Sign in <span>→</span></button><small class="login-error" id="loginError"></small><div class="demo-hint">Credentials are provided by your system administrator.</div></form></div>
+    <div class="modal-overlay" id="authOverlay"><form class="modal auth-modal" id="loginForm"><img class="login-logo" src="logo-full.png" alt="Daleel · دليل" /><div class="eyebrow">SECURE WORKSPACE</div><h2>Sign in to Daleel</h2><p>Use your approved account to access HR services and policy records.</p><label>Email<input id="loginEmail" type="email" required /></label><label>Password<input id="loginPassword" type="password" required /></label><button class="primary-button full" type="submit">Sign in <span>→</span></button><small class="login-error" id="loginError"></small><div class="demo-hint">Credentials are provided by your system administrator.</div></form></div>
     <div class="modal-overlay" id="policyEditorModal"><form class="modal policy-editor-modal" id="policyEditorForm"><button type="button" class="modal-close policy-editor-close">×</button><div class="eyebrow">POLICY MANAGEMENT</div><h2 id="policyEditorTitle">Add policy</h2><p>Create a draft first, then approve it after HR review.</p><input type="hidden" id="editPolicyId" /><div class="editor-grid"><label>Policy title<input id="editorTitle" required /></label><label>Section<input id="editorSection" placeholder="Section 11" required /></label><label>Version<input id="editorVersion" value="1.0" required /></label><label>Effective date<input id="editorDate" type="date" /></label></div><label>Summary<input id="editorSummary" required /></label><label>Policy status<select id="editorStatus"><option value="draft">Draft</option><option value="approved">Approved</option></select></label><label>Rules, one per line<textarea id="editorContent" rows="5" required></textarea></label><div class="editor-actions"><button type="button" class="outline-button policy-editor-close">Cancel</button><button class="primary-button" type="submit">Save policy <span>✓</span></button></div><div class="upload-area"><label>Attach PDF or Word file<input id="policyFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" /></label><button type="button" class="outline-button" id="uploadPolicyFile">Upload file</button><small id="uploadStatus"></small></div></form></div>
     <button class="primary-button floating-admin admin-only" id="addPolicyBtn">＋ Add policy</button>
     <div class="toast" id="toast"><span>✓</span><div><strong>Request started</strong><small id="toastText">The HR Agent is ready to help.</small></div></div>
     <script src="daleel-law.js"></script>
     <script src="daleel-handbook.js"></script>
+    <script src="daleel-ar.js"></script>
+    <script src="i18n.js"></script>
     <script src="app.js"></script>
+    <script src="extras.js"></script>
   </body>
 </html>
