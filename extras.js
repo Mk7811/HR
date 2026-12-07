@@ -106,3 +106,102 @@ const choose = el('span', 'outline-button file-choose', 'Choose file'); const fi
 fileInput.classList.add('visually-hidden'); fileInput.after(choose, fileName);
 fileInput.addEventListener('change', () => { fileName.textContent = fileInput.files[0]?.name || 'No file chosen'; });
 document.getElementById('policyEditorForm').addEventListener('reset', () => { fileName.textContent = 'No file chosen'; });
+// ===== DALEEL 2050 — light-field effects (glow particles, cursor light, ripples, spotlight, boot) =====
+(() => {
+try {
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+// Boot sequence — once per browser session
+let booted = false;
+try { booted = sessionStorage.getItem('daleel_fx_boot') === '1'; sessionStorage.setItem('daleel_fx_boot', '1'); } catch (e) { booted = true; }
+if (!reduce && !booted) {
+const boot = document.createElement('div'); boot.className = 'fx-boot';
+const core = document.createElement('div'); core.className = 'fx-boot-core';
+const img = document.createElement('img'); img.src = 'logo-mark.png'; img.alt = '';
+const label = document.createElement('div'); label.className = 'fx-boot-text'; label.textContent = 'DALEEL · 2050';
+core.append(img); boot.append(core, label); document.body.append(boot);
+setTimeout(() => boot.classList.add('done'), 1300);
+setTimeout(() => boot.remove(), 2200);
+}
+if (reduce) return;
+// Light-particle field
+const canvas = document.createElement('canvas'); canvas.id = 'fxField'; canvas.setAttribute('aria-hidden', 'true');
+document.body.prepend(canvas);
+const ctx = canvas.getContext('2d');
+const colors = ['162,144,208', '127,169,236', '133,116,220', '190,170,245'];
+const sprites = colors.map(c => {
+const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d');
+const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(.18, 'rgba('+c+',.95)'); grad.addColorStop(.5, 'rgba('+c+',.25)'); grad.addColorStop(1, 'rgba('+c+',0)');
+g.fillStyle = grad; g.fillRect(0, 0, 64, 64); return s;
+});
+let W = 0, H = 0, dpr = 1, parts = [], mouse = { x: -9999, y: -9999 }, running = true;
+function resize() {
+dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
+canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+const count = Math.round(Math.min(70, Math.max(26, (W * H) / 26000)));
+parts = Array.from({ length: count }, () => ({
+x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: -.08 - Math.random() * .28,
+r: 6 + Math.random() * 16, s: sprites[(Math.random() * sprites.length) | 0], p: Math.random() * Math.PI * 2, tw: .01 + Math.random() * .025
+}));
+}
+function frame() {
+if (!running) return;
+ctx.clearRect(0, 0, W, H);
+for (let i = 0; i < parts.length; i++) {
+const a = parts[i];
+const dx = mouse.x - a.x, dy = mouse.y - a.y, d2 = dx * dx + dy * dy;
+if (d2 < 32000) { a.vx += dx * .00002; a.vy += dy * .00002; }
+a.vx *= .995; a.x += a.vx; a.y += a.vy; a.p += a.tw;
+if (a.y < -30) { a.y = H + 30; a.x = Math.random() * W; }
+if (a.x < -30) a.x = W + 30; else if (a.x > W + 30) a.x = -30;
+for (let j = i + 1; j < parts.length; j++) {
+const b = parts[j], lx = a.x - b.x, ly = a.y - b.y, l = lx * lx + ly * ly;
+if (l < 15000) { ctx.strokeStyle = 'rgba(133,116,220,'+((1 - l / 15000) * .16)+')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+}
+const size = a.r * (.75 + Math.sin(a.p) * .25);
+ctx.globalAlpha = .55 + Math.sin(a.p) * .3;
+ctx.drawImage(a.s, a.x - size, a.y - size, size * 2, size * 2);
+ctx.globalAlpha = 1;
+}
+requestAnimationFrame(frame);
+}
+resize(); requestAnimationFrame(frame);
+let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(resize, 150); });
+document.addEventListener('visibilitychange', () => { const was = running; running = !document.hidden; if (running && !was) requestAnimationFrame(frame); });
+// Cursor light that follows the pointer
+let glow = null;
+if (fine) { glow = document.createElement('div'); glow.className = 'fx-cursor'; document.body.prepend(glow); }
+let gx = 0, gy = 0, tx = 0, ty = 0, gloop = false;
+function glowLoop() { gx += (tx - gx) * .12; gy += (ty - gy) * .12; glow.style.transform = 'translate3d('+gx+'px,'+gy+'px,0)'; if (Math.abs(tx - gx) + Math.abs(ty - gy) > .5) requestAnimationFrame(glowLoop); else gloop = false; }
+window.addEventListener('pointermove', e => {
+mouse.x = e.clientX; mouse.y = e.clientY;
+if (glow) { tx = e.clientX; ty = e.clientY; glow.classList.add('on'); if (!gloop) { gloop = true; requestAnimationFrame(glowLoop); } }
+}, { passive: true });
+document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; glow && glow.classList.remove('on'); });
+// Card spotlight + gentle 3D tilt
+const spotSel = '.stat-card,.policy-card,.calc-card,.panel,.hub-section';
+const tiltSel = '.stat-card,.policy-card';
+document.addEventListener('pointermove', e => {
+const card = e.target.closest && e.target.closest(spotSel); if (!card) return;
+const r = card.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+card.style.setProperty('--mx', x + 'px'); card.style.setProperty('--my', y + 'px');
+if (fine && card.matches(tiltSel)) {
+const rx = ((y / r.height) - .5) * -7, ry = ((x / r.width) - .5) * 9;
+card.style.transform = 'perspective(900px) translateY(-6px) rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg)';
+}
+}, { passive: true });
+document.addEventListener('pointerout', e => {
+const card = e.target.closest && e.target.closest(tiltSel);
+if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
+}, { passive: true });
+// Light ripple on press
+const rippleSel = '.primary-button:not(.floating-admin),.outline-button,.secondary-button,.nav-item,.filter,.hub-tab,.text-button,.notice-action,.more-policy-button';
+document.addEventListener('pointerdown', e => {
+const host = e.target.closest && e.target.closest(rippleSel); if (!host) return;
+const r = host.getBoundingClientRect(); const dot = document.createElement('span'); dot.className = 'fx-ripple';
+dot.style.left = (e.clientX - r.left) + 'px'; dot.style.top = (e.clientY - r.top) + 'px';
+host.append(dot); dot.addEventListener('animationend', () => dot.remove()); setTimeout(() => dot.remove(), 900);
+}, { passive: true });
+} catch (error) { console.warn('Daleel FX disabled:', error); }
+})();
